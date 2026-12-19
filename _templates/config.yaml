@@ -1,0 +1,16 @@
+id: ops-example-auditor
+description: Read-only audit agent for infrastructure checks.
+mode: plan
+model: gemini-2.5-pro
+effort: medium
+timeout_sec: 180
+check_quota: true
+required_sections:
+  - "## Role"
+  - "## Output Contract"
+allowed_tools: []
+output_schema: output.schema.json
+smoke_test:
+  prompt: "Return a valid JSON object matching your Output Contract with status OK and empty findings. No markdown fences."
+  must_contain:
+    - "findings"
