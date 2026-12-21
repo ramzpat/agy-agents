@@ -276,3 +276,49 @@ def test_version_and_doctor_version(
     assert rc in (0, 1)
     doc_out = json.loads(capsys.readouterr().out)
     assert doc_out["version"] == "0.1.0a1"
+
+
+def test_help_outputs_and_help_subcommand(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    with pytest.raises(SystemExit) as exc_info:
+        main(["--help"])
+    assert exc_info.value.code == 0
+    root_help = capsys.readouterr().out
+    assert "agyctl [GLOBAL OPTIONS] <command> [OPTIONS] [ARGS]" in root_help
+    assert "agyctl help <command>" in root_help
+
+    with pytest.raises(SystemExit) as exc_info:
+        main(["add", "--help"])
+    assert exc_info.value.code == 0
+    add_help = capsys.readouterr().out
+    add_help_norm = " ".join(add_help.split())
+    assert "sandbox = run commands in sandbox [default]" in add_help_norm
+    assert "view_file, grep_search,replace_file_content,write_to_file,run_command" in add_help_norm or "view_file,grep_search" in add_help
+    assert "Examples:" in add_help
+
+    with pytest.raises(SystemExit) as exc_info:
+        main(["edit", "--help"])
+    assert exc_info.value.code == 0
+    edit_help = capsys.readouterr().out
+    edit_help_norm = " ".join(edit_help.split())
+    for key in (
+        "description",
+        "model",
+        "commandExecutionPolicy",
+        "mainAgent",
+        "subagent",
+        "hidden",
+        "inheritCustomizations",
+        "inheritMcp",
+        "tools",
+    ):
+        assert key in edit_help_norm
+    assert "Examples:" in edit_help
+
+    rc = main(["help", "add"])
+    assert rc == 0
+    help_add_out = capsys.readouterr().out
+    help_add_norm = " ".join(help_add_out.split())
+    assert "sandbox = run commands in sandbox [default]" in help_add_norm
+    assert "Examples:" in help_add_out

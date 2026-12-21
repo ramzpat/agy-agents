@@ -588,7 +588,21 @@ def _cmd_skill_install(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def _cmd_help(args: argparse.Namespace, parser: argparse.ArgumentParser, subparser_map: dict[str, argparse.ArgumentParser]) -> int:
+    target = getattr(args, "target_command", None)
+    if not target:
+        parser.print_help()
+        return EXIT_OK
+    sub = subparser_map.get(target)
+    if sub is None:
+        return _emit_error(f"Unknown command: {target}", bool(getattr(args, "json", False)), code=EXIT_USAGE)
+    sub.print_help()
+    return EXIT_OK
+
+
 def build_parser() -> argparse.ArgumentParser:
+    fmt = argparse.RawDescriptionHelpFormatter
+
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument(
         "--dir",
@@ -605,7 +619,20 @@ def build_parser() -> argparse.ArgumentParser:
 
     parser = argparse.ArgumentParser(
         prog="agyctl",
-        description="Local-first CLI and Skill for managing agy agents.",
+        formatter_class=fmt,
+        description=(
+            "Local-first CLI and Skill for managing agy agents.\n\n"
+            "Grammar:\n"
+            "  agyctl [GLOBAL OPTIONS] <command> [OPTIONS] [ARGS]"
+        ),
+        epilog=(
+            "Quickstart:\n"
+            "  agyctl doctor\n"
+            "  agyctl list --subagent\n"
+            "  agyctl add my-agent --description \"Code reviewer\" --policy sandbox\n"
+            "  agyctl edit my-agent --set model=inherit --add-tool run_command\n\n"
+            "Run 'agyctl <command> --help' (or 'agyctl help <command>') for detailed flags and examples."
+        ),
         parents=[common],
     )
     parser.add_argument("-V", "--version", action="version", version=f"agyctl {__version__}")
@@ -613,89 +640,162 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     p_doctor = subparsers.add_parser(
-        "doctor", parents=[common], help="Check agy binary, agents dir, and agent health."
+        "doctor",
+        parents=[common],
+        formatter_class=fmt,
+        help="Check agy binary, agents dir, and agent health.",
+        epilog=(
+            "Examples:\n"
+            "  agyctl doctor\n"
+            "  agyctl doctor --json"
+        ),
     )
     p_doctor.set_defaults(func=_cmd_doctor)
 
     p_list = subparsers.add_parser(
-        "list", parents=[common], help="List local agents."
+        "list",
+        parents=[common],
+        formatter_class=fmt,
+        help="List local agents.",
+        epilog=(
+            "Examples:\n"
+            "  agyctl list\n"
+            "  agyctl list --subagent --search review\n"
+            "  agyctl list --main-agent --json"
+        ),
     )
-    p_list.add_argument("--subagent", action="store_true", help="Only show subagents.")
-    p_list.add_argument("--main-agent", action="store_true", help="Only show main agents.")
-    p_list.add_argument("--search", help="Filter by substring in name or description.")
+    p_list.add_argument("--subagent", action="store_true", help="Only show subagents (subagent: true).")
+    p_list.add_argument("--main-agent", action="store_true", help="Only show main agents (mainAgent: true).")
+    p_list.add_argument("--search", metavar="TEXT", help="Filter by case-insensitive substring in name or description.")
     p_list.set_defaults(func=_cmd_list)
 
     p_show = subparsers.add_parser(
-        "show", parents=[common], help="Show an agent's frontmatter and/or body."
+        "show",
+        parents=[common],
+        formatter_class=fmt,
+        help="Show an agent's frontmatter and/or body.",
+        epilog=(
+            "Examples:\n"
+            "  agyctl show my-agent\n"
+            "  agyctl show my-agent --section frontmatter --json"
+        ),
     )
     p_show.add_argument("name", help="Agent directory name.")
     p_show.add_argument(
         "--section",
         choices=("frontmatter", "body", "all"),
         default="all",
-        help="Which section to display.",
+        help="Which section to display (default: all).",
     )
     p_show.set_defaults(func=_cmd_show)
 
     p_add = subparsers.add_parser(
-        "add", parents=[common], help="Create a new agent from the bundled template."
+        "add",
+        parents=[common],
+        formatter_class=fmt,
+        help="Create a new agent from the bundled template.",
+        epilog=(
+            "Examples:\n"
+            "  # Read-only research agent\n"
+            "  agyctl add repo-reader --description \"Read-only codebase explorer\" \\\n"
+            "    --policy off --tools view_file,grep_search,find_by_name\n\n"
+            "  # Coding agent with sandboxed command execution\n"
+            "  agyctl add code-worker --description \"Implements features and runs tests\" \\\n"
+            "    --model inherit --policy sandbox \\\n"
+            "    --tools view_file,grep_search,replace_file_content,write_to_file,run_command"
+        ),
     )
-    p_add.add_argument("name", help="Agent name (lowercase alphanumeric + hyphens).")
-    p_add.add_argument("--description", help="Agent description.")
-    p_add.add_argument("--model", help="Model identifier (e.g. inherit).")
+    p_add.add_argument("name", help="Agent name (lowercase alphanumeric + hyphens, e.g. my-agent).")
+    p_add.add_argument("--description", help="Agent description (shown in agent listings and routing).")
+    p_add.add_argument("--model", metavar="MODEL", help="Model identifier or 'inherit' (default: inherit).")
     p_add.add_argument(
         "--policy",
         choices=("sandbox", "auto", "off", "ask"),
-        help="commandExecutionPolicy value.",
+        help=(
+            "commandExecutionPolicy value: "
+            "sandbox = run commands in sandbox [default]; "
+            "auto = auto-approve commands; "
+            "ask = prompt before running; "
+            "off = disable command execution."
+        ),
     )
-    p_add.add_argument("--tools", help="Comma-separated list of tools.")
+    p_add.add_argument(
+        "--tools",
+        metavar="TOOL[,TOOL...]",
+        help=(
+            "Comma-separated list of allowed tools, e.g. "
+            "view_file,grep_search,replace_file_content,write_to_file,run_command "
+            "(pass \"\" for none)."
+        ),
+    )
     p_add.add_argument(
         "--main-agent",
         action=argparse.BooleanOptionalAction,
         default=None,
-        help="Set mainAgent boolean.",
+        help="Set mainAgent boolean (default: true).",
     )
     p_add.add_argument(
         "--subagent",
         action=argparse.BooleanOptionalAction,
         default=None,
-        help="Set subagent boolean.",
+        help="Set subagent boolean (default: true).",
     )
-    p_add.add_argument("--body", help="Markdown body text.")
-    p_add.add_argument("--body-file", help="Path to Markdown body file.")
+    p_add.add_argument("--body", help="Markdown body text (system prompt).")
+    p_add.add_argument("--body-file", metavar="PATH", help="Path to Markdown body file.")
     p_add.set_defaults(func=_cmd_add)
 
     p_edit = subparsers.add_parser(
-        "edit", parents=[common], help="Edit an existing agent."
+        "edit",
+        parents=[common],
+        formatter_class=fmt,
+        help="Edit an existing agent.",
+        epilog=(
+            "Examples:\n"
+            "  agyctl edit my-agent --set model=inherit --set commandExecutionPolicy=sandbox\n"
+            "  agyctl edit my-agent --add-tool run_command --remove-tool write_to_file\n"
+            "  agyctl edit my-agent --editor"
+        ),
     )
     p_edit.add_argument("name", help="Agent directory name.")
     p_edit.add_argument(
         "--set",
         action="append",
         metavar="KEY=VAL",
-        help="Set a frontmatter field (repeatable).",
+        help=(
+            "Set a frontmatter field (repeatable). Valid keys: description, model, "
+            "commandExecutionPolicy (sandbox|auto|off|ask), mainAgent, subagent, hidden, "
+            "inheritCustomizations, inheritMcp (booleans: true|false), tools (comma-separated)."
+        ),
     )
     p_edit.add_argument(
         "--add-tool",
         action="append",
         metavar="TOOL",
-        help="Add a tool to frontmatter.tools (repeatable).",
+        help="Add a tool to frontmatter.tools (repeatable, e.g. run_command).",
     )
     p_edit.add_argument(
         "--remove-tool",
         action="append",
         metavar="TOOL",
-        help="Remove a tool from frontmatter.tools (repeatable).",
+        help="Remove a tool from frontmatter.tools (repeatable, e.g. run_command).",
     )
     p_edit.add_argument("--body", help="Replace Markdown body text.")
-    p_edit.add_argument("--body-file", help="Replace Markdown body from file.")
+    p_edit.add_argument("--body-file", metavar="PATH", help="Replace Markdown body from file.")
     p_edit.add_argument(
         "--editor", action="store_true", help="Open agent.md in $EDITOR."
     )
     p_edit.set_defaults(func=_cmd_edit)
 
     p_rm = subparsers.add_parser(
-        "rm", parents=[common], help="Remove an agent directory."
+        "rm",
+        parents=[common],
+        formatter_class=fmt,
+        help="Remove an agent directory.",
+        epilog=(
+            "Examples:\n"
+            "  agyctl rm my-agent --dry-run\n"
+            "  agyctl rm my-agent --force"
+        ),
     )
     p_rm.add_argument("name", help="Agent directory name.")
     p_rm.add_argument(
@@ -707,9 +807,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_rm.set_defaults(func=_cmd_rm)
 
     p_validate = subparsers.add_parser(
-        "validate", parents=[common], help="Validate one or all local agents."
+        "validate",
+        parents=[common],
+        formatter_class=fmt,
+        help="Validate one or all local agents.",
+        epilog=(
+            "Examples:\n"
+            "  agyctl validate\n"
+            "  agyctl validate my-agent --live"
+        ),
     )
-    p_validate.add_argument("name", nargs="?", help="Optional single agent name.")
+    p_validate.add_argument("name", nargs="?", help="Optional single agent name (omit to validate all).")
     p_validate.add_argument(
         "--live",
         action="store_true",
@@ -718,27 +826,51 @@ def build_parser() -> argparse.ArgumentParser:
     p_validate.set_defaults(func=_cmd_validate)
 
     p_run = subparsers.add_parser(
-        "run", parents=[common], help="Run an agent via agy run."
+        "run",
+        parents=[common],
+        formatter_class=fmt,
+        help="Run an agent via agy run.",
+        epilog=(
+            "Examples:\n"
+            "  agyctl run my-agent --prompt \"Summarize this repo\" --mode plan\n"
+            "  agyctl run my-agent --prompt \"Fix failing tests\" --mode accept-edits --effort high"
+        ),
     )
     p_run.add_argument("name", help="Agent directory name.")
     p_run.add_argument("--prompt", required=True, help="Prompt to pass to agy run.")
-    p_run.add_argument("--mode", help="Execution mode (e.g. plan).")
-    p_run.add_argument("--model", help="Override model.")
-    p_run.add_argument("--effort", help="Override effort level.")
+    p_run.add_argument(
+        "--mode",
+        choices=("plan", "accept-edits", "auto"),
+        help="Execution mode (plan, accept-edits, or auto).",
+    )
+    p_run.add_argument("--model", metavar="MODEL", help="Override model.")
+    p_run.add_argument(
+        "--effort",
+        choices=("none", "low", "medium", "high", "xhigh", "max"),
+        help="Override reasoning effort level.",
+    )
     p_run.set_defaults(func=_cmd_run)
 
     p_skill = subparsers.add_parser(
-        "skill", parents=[common], help="Print or install the bundled SKILL.md."
+        "skill",
+        parents=[common],
+        formatter_class=fmt,
+        help="Print or install the bundled SKILL.md.",
+        epilog=(
+            "Examples:\n"
+            "  agyctl skill print\n"
+            "  agyctl skill install"
+        ),
     )
     skill_sub = p_skill.add_subparsers(dest="skill_command", required=True)
 
     p_skill_print = skill_sub.add_parser(
-        "print", parents=[common], help="Print the bundled SKILL.md."
+        "print", parents=[common], formatter_class=fmt, help="Print the bundled SKILL.md."
     )
     p_skill_print.set_defaults(func=_cmd_skill_print)
 
     p_skill_install = skill_sub.add_parser(
-        "install", parents=[common], help="Install the bundled SKILL.md."
+        "install", parents=[common], formatter_class=fmt, help="Install the bundled SKILL.md."
     )
     p_skill_install.add_argument(
         "--target",
@@ -746,6 +878,35 @@ def build_parser() -> argparse.ArgumentParser:
         help="Destination file or directory (default: ~/.agents/skills/agy-agent-manager/SKILL.md).",
     )
     p_skill_install.set_defaults(func=_cmd_skill_install)
+
+    subparser_map: dict[str, argparse.ArgumentParser] = {
+        "doctor": p_doctor,
+        "list": p_list,
+        "show": p_show,
+        "add": p_add,
+        "edit": p_edit,
+        "rm": p_rm,
+        "validate": p_validate,
+        "run": p_run,
+        "skill": p_skill,
+    }
+
+    p_help = subparsers.add_parser(
+        "help",
+        parents=[common],
+        formatter_class=fmt,
+        help="Show help for agyctl or a specific command.",
+    )
+    p_help.add_argument(
+        "target_command",
+        nargs="?",
+        metavar="COMMAND",
+        choices=tuple(subparser_map.keys()),
+        help="Command to show help for.",
+    )
+    p_help.set_defaults(
+        func=lambda a: _cmd_help(a, parser, subparser_map)
+    )
 
     return parser
 

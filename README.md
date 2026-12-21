@@ -54,3 +54,35 @@ agyctl skill install
 # or specify a custom path
 agyctl skill install --target ~/.agents/skills/agy-agent-manager/SKILL.md
 ```
+
+
+## CLI Grammar & Options Reference
+
+```text
+agyctl [GLOBAL OPTIONS] <command> [OPTIONS] [ARGS]
+```
+
+Run `agyctl --help`, `agyctl <command> --help`, or `agyctl help <command>` for full inline documentation and examples.
+
+### `--policy` Values (`commandExecutionPolicy`)
+
+| Value | Meaning |
+| :--- | :--- |
+| `sandbox` | Run commands inside the sandbox *(default)* |
+| `auto` | Auto-approve commands without prompting |
+| `ask` | Prompt before running commands |
+| `off` | Disable command execution |
+
+### Common `--tools` Examples
+
+- **Read-only**: `view_file,grep_search,find_by_name`
+- **Coding**: `view_file,grep_search,replace_file_content,write_to_file,run_command`
+- **None**: `""`
+
+### `--set KEY=VAL` Keys (`agyctl edit`)
+
+- `description` (string)
+- `model` (string, e.g. `inherit`)
+- `commandExecutionPolicy` (`sandbox` | `auto` | `off` | `ask`)
+- `mainAgent`, `subagent`, `hidden`, `inheritCustomizations`, `inheritMcp` (`true` | `false`)
+- `tools` (comma-separated list)
