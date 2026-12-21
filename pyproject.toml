@@ -4,10 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agyctl"
-version = "0.1.0"
+version = "0.1.0a1"
 description = "Distributable, local-first CLI and bundled Skill for managing local agy agents"
 readme = "README.md"
 requires-python = ">=3.10"
+classifiers = [
+    "Development Status :: 3 - Alpha",
+]
 dependencies = [
     "pyyaml>=6.0",
 ]

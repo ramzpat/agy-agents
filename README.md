@@ -1,5 +1,7 @@
 # agyctl (`agy-agents`)
 
+> **Status: Pre-release (v0.1.0-alpha.1)** — Early alpha, not production-grade. CLI flags and behavior may change before 1.0.0.
+
 Distributable, local-first Python CLI and bundled AI Skill for managing local `agy` agents (`~/.gemini/config/agents/<name>/agent.md`).
 
 ![agyctl architecture](docs/architecture.svg)
@@ -7,10 +9,12 @@ Distributable, local-first Python CLI and bundled AI Skill for managing local `a
 ## Install
 
 ```bash
-# Recommended: uv or pipx
+# Recommended: uv or pipx (pinned pre-release)
+uv tool install git+https://github.com/ramzpat/agy-agents.git@v0.1.0-alpha.1
+# or latest main
 uv tool install git+https://github.com/ramzpat/agy-agents.git
 # or
-pipx install git+https://github.com/ramzpat/agy-agents.git
+pipx install git+https://github.com/ramzpat/agy-agents.git@v0.1.0-alpha.1
 # or from a local clone
 pip install -e ".[dev]"
 ```

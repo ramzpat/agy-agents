@@ -262,3 +262,17 @@ def test_skill_print_and_install(
     assert installed["ok"] is True
     assert target.is_file()
     assert "agy-agent-manager" in target.read_text(encoding="utf-8")
+
+
+def test_version_and_doctor_version(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    with pytest.raises(SystemExit) as exc_info:
+        main(["--version"])
+    assert exc_info.value.code == 0
+    assert "0.1.0a1" in capsys.readouterr().out
+
+    rc = main(["--dir", str(tmp_path), "--json", "doctor"])
+    assert rc in (0, 1)
+    doc_out = json.loads(capsys.readouterr().out)
+    assert doc_out["version"] == "0.1.0a1"

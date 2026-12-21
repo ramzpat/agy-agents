@@ -114,6 +114,7 @@ def _cmd_doctor(args: argparse.Namespace) -> int:
     healthy = bool(agy_bin) and dir_exists and dir_writable and len(invalid_agents) == 0
     payload = {
         "ok": healthy,
+        "version": __version__,
         "agy_binary": agy_bin,
         "agents_dir": str(agents_dir),
         "agents_dir_exists": dir_exists,
@@ -607,7 +608,7 @@ def build_parser() -> argparse.ArgumentParser:
         description="Local-first CLI and Skill for managing agy agents.",
         parents=[common],
     )
-    parser.add_argument("--version", action="version", version=f"agyctl {__version__}")
+    parser.add_argument("-V", "--version", action="version", version=f"agyctl {__version__}")
 
     subparsers = parser.add_subparsers(dest="command", required=True)
 
