@@ -1,35 +1,52 @@
-# agy-agents
+# agyctl (`agy-agents`)
 
-Declarative, GitOps-managed agents for the `agy` CLI. Every policy, output contract, and public-repo hygiene check is enforced in code via `scripts/validate_agents.py` and GitHub Actions CI.
+Distributable, local-first Python CLI and bundled AI Skill for managing local `agy` agents (`~/.gemini/config/agents/<name>/agent.md`).
 
-## Repository Layout
+![agyctl architecture](docs/architecture.svg)
 
-```text
-agy-agents/
-├── _templates/
-│   ├── AGENT.md
-│   ├── config.yaml
-│   └── output.schema.json
-├── scripts/
-│   ├── validate_agents.py   # Static schema, policy, secret/pattern & optional live smoke-test gate
-│   └── sync_agents.py       # Validates first, then syncs passing agents to ~/.config/agy/agents
-├── .github/workflows/
-│   └── validate-agents.yml  # Runs validate, ruff lint, and gitleaks secret scan on PRs
-└── Makefile
-```
-
-## Quick Start
+## Install
 
 ```bash
-pip install pyyaml jsonschema ruff
-make validate      # Static schema + policy + secret-pattern check (zero tokens)
-make verify-live   # Run each agent's smoke_test against agy CLI and validate JSON output
-make sync          # Validate first, then publish passing agents to ~/.config/agy/agents
+# Recommended: uv or pipx
+uv tool install git+https://github.com/ramzpat/agy-agents.git
+# or
+pipx install git+https://github.com/ramzpat/agy-agents.git
+# or from a local clone
+pip install -e ".[dev]"
 ```
 
-## Creating a New Agent
+## Quickstart
 
-1. Copy `_templates/` to `<prefix>-<name>/` where `<prefix>` is one of `ops-`, `dev-`, `pm-`, or `media-`.
-2. Set `id` in `config.yaml` to match the directory name.
-3. Run `make validate` (and `make verify-live` after prompt/model changes).
-4. Open a PR—CI enforces validation, linting, and secret scanning before merge.
+```bash
+agyctl doctor --json
+agyctl list
+agyctl add my-helper --description "Focused helper agent" --policy sandbox --tools view_file,grep_search
+agyctl validate my-helper --json
+```
+
+Override the target directory anytime via `--dir PATH` or `AGY_AGENTS_DIR`.
+
+## Commands
+
+| Command | Purpose |
+| :--- | :--- |
+| `agyctl doctor` | Check `agy` binary, agents directory, and valid/invalid agent counts |
+| `agyctl list` | List local agents (`--subagent`, `--main-agent`, `--search`) |
+| `agyctl show <name>` | Print `frontmatter`, `body`, or `all` |
+| `agyctl add <name>` | Create an agent from the bundled template and validate before writing |
+| `agyctl edit <name>` | Update fields (`--set`, `--add-tool`, `--remove-tool`, `--body`, `--editor`) atomically |
+| `agyctl rm <name>` | Remove an agent (`--dry-run` to preview, `--force` to delete) |
+| `agyctl validate [name]` | Validate schema + secret patterns (`--live` runs `agy run --mode plan`) |
+| `agyctl run <name> --prompt "..."` | Thin wrapper around `agy run --agent <name>` |
+| `agyctl skill print` | Print the bundled `SKILL.md` |
+| `agyctl skill install [--target PATH]` | Install the bundled `SKILL.md` locally |
+
+Global flags: `--dir PATH`, `--json`.
+
+## Install the Bundled Skill
+
+```bash
+agyctl skill install
+# or specify a custom path
+agyctl skill install --target ~/.agents/skills/agy-agent-manager/SKILL.md
+```

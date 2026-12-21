@@ -1,13 +1,13 @@
-.PHONY: validate verify-live lint sync
+.PHONY: install test doctor validate
+
+install:
+	python3 -m pip install --no-build-isolation --no-deps -e .
+
+test:
+	pytest -v
+
+doctor:
+	agyctl doctor --json
 
 validate:
-	python3 scripts/validate_agents.py
-
-verify-live:
-	python3 scripts/validate_agents.py --live
-
-lint:
-	ruff check scripts/
-
-sync:
-	python3 scripts/sync_agents.py
+	agyctl validate --json

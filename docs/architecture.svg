@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 390" width="720" height="390" role="img" aria-label="agyctl local-first architecture">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1020"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+  </defs>
+
+  <rect width="720" height="390" rx="14" fill="url(#bgGrad)"/>
+
+  <!-- Header -->
+  <text x="28" y="36" fill="#f8fafc" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" font-weight="700">agyctl — Local-First Agent Management Architecture</text>
+  <text x="28" y="55" fill="#94a3b8" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="11">Distributable Python CLI + Bundled Skill • Zero Sync-Back • Atomic Validation</text>
+
+  <!-- Column 1: Install One-Way -->
+  <rect x="24" y="76" width="196" height="202" rx="10" fill="#162033" stroke="#334155" stroke-width="1.2"/>
+  <rect x="36" y="88" width="108" height="20" rx="4" fill="#1e3a5f"/>
+  <text x="44" y="102" fill="#7dd3fc" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" font-weight="700">1. INSTALL ONE-WAY</text>
+
+  <text x="36" y="130" fill="#f1f5f9" font-family="ui-monospace, monospace" font-size="12" font-weight="700">ramzpat/agy-agents</text>
+  <text x="36" y="148" fill="#94a3b8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10.5">Pure distributable package</text>
+
+  <rect x="36" y="164" width="172" height="44" rx="6" fill="#0f172a" stroke="#1e293b"/>
+  <text x="46" y="182" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="10">uv tool install agyctl</text>
+  <text x="46" y="198" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="10">pipx / pip install .</text>
+
+  <rect x="36" y="222" width="172" height="38" rx="6" fill="#1f1625" stroke="#7e22ce" stroke-opacity="0.6"/>
+  <text x="46" y="239" fill="#e9d5ff" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" font-weight="700">No Sync-Back</text>
+  <text x="46" y="253" fill="#c084fc" font-family="ui-sans-serif, system-ui, sans-serif" font-size="9.5">Host agents never pushed to repo</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="224" y1="177" x2="256" y2="177" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Column 2: agyctl CLI & Skill -->
+  <rect x="262" y="76" width="204" height="202" rx="10" fill="#162033" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="274" y="88" width="132" height="20" rx="4" fill="#0c4a6e"/>
+  <text x="282" y="102" fill="#7dd3fc" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" font-weight="700">2. agyctl CLI &amp; SKILL</text>
+
+  <rect x="274" y="118" width="180" height="44" rx="6" fill="#0f172a" stroke="#1e293b"/>
+  <text x="284" y="135" fill="#38bdf8" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">store.py + cli.py</text>
+  <text x="284" y="151" fill="#94a3b8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="9.5">Atomic CRUD • --json • --dir</text>
+
+  <rect x="274" y="170" width="180" height="44" rx="6" fill="#0f172a" stroke="#1e293b"/>
+  <text x="284" y="187" fill="#34d399" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">validator.py</text>
+  <text x="284" y="203" fill="#94a3b8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="9.5">Schema + Secret Scan + --live</text>
+
+  <rect x="274" y="222" width="180" height="44" rx="6" fill="#0f172a" stroke="#1e293b"/>
+  <text x="284" y="239" fill="#fbbf24" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">skill/SKILL.md</text>
+  <text x="284" y="255" fill="#94a3b8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="9.5">Validate &amp; confirm-before-rm gates</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="470" y1="177" x2="502" y2="177" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Column 3: Local Server -->
+  <rect x="508" y="76" width="188" height="202" rx="10" fill="#162033" stroke="#334155" stroke-width="1.2"/>
+  <rect x="520" y="88" width="112" height="20" rx="4" fill="#064e3b"/>
+  <text x="528" y="102" fill="#6ee7b7" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" font-weight="700">3. LOCAL SERVER</text>
+
+  <rect x="520" y="120" width="164" height="66" rx="6" fill="#0f172a" stroke="#1e293b"/>
+  <text x="530" y="138" fill="#f1f5f9" font-family="ui-monospace, monospace" font-size="9.5">~/.gemini/config/agents/</text>
+  <text x="530" y="155" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10.5">  &lt;name&gt;/agent.md</text>
+  <text x="530" y="172" fill="#94a3b8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="9.5">YAML frontmatter + Markdown</text>
+
+  <rect x="520" y="200" width="164" height="60" rx="6" fill="#0f172a" stroke="#1e293b"/>
+  <text x="530" y="220" fill="#34d399" font-family="ui-monospace, monospace" font-size="11" font-weight="700">agy runtime</text>
+  <text x="530" y="237" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="9.5">agy run --agent &lt;name&gt;</text>
+  <text x="530" y="251" fill="#64748b" font-family="ui-sans-serif, system-ui, sans-serif" font-size="9">Override: --dir / AGY_AGENTS_DIR</text>
+
+  <!-- Bottom 3-step Quickstart Bar -->
+  <rect x="24" y="298" width="672" height="68" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1.2"/>
+  <text x="38" y="318" fill="#94a3b8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" font-weight="700">QUICKSTART</text>
+
+  <rect x="38" y="328" width="196" height="26" rx="5" fill="#1e293b"/>
+  <text x="48" y="345" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="10.5">1. agyctl doctor --json</text>
+
+  <rect x="252" y="328" width="212" height="26" rx="5" fill="#1e293b"/>
+  <text x="262" y="345" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="10.5">2. agyctl add my-agent ...</text>
+
+  <rect x="482" y="328" width="198" height="26" rx="5" fill="#1e293b"/>
+  <text x="492" y="345" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="10.5">3. agyctl validate --json</text>
+</svg>
